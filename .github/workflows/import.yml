@@ -1,0 +1,51 @@
+name: Import verified study packages
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        required: true
+      packages:
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Verify and attach education files to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, json, os, pathlib, re, subprocess, tempfile
+          from urllib.parse import urlparse
+          repo = 'repos/' + os.environ['GITHUB_REPOSITORY']
+          rid = int(os.environ['RELEASE_ID'])
+          path = f'{repo}/releases/{rid}'
+          release = json.loads(subprocess.check_output(['gh', 'api', path]))
+          assert release['draft']
+          series = release['tag_name'].split('-')[0]
+          assert series in ('history', 'words', 'science')
+          files = json.loads(json.load(open(os.environ['GITHUB_EVENT_PATH']))['inputs']['packages'])
+          def upload(entry):
+              name, digest, url = entry
+              assert re.fullmatch(rf'(?:catalog|search|{series}-\d{{4}}-\d{{4}})\.zip', name)
+              assert urlparse(url).hostname == 'release-assets.githubusercontent.com'
+              assert urlparse(url).scheme == 'https' and re.fullmatch('[a-f0-9]{64}', digest)
+              with tempfile.TemporaryDirectory() as temp:
+                  local = pathlib.Path(temp) / name
+                  proc = subprocess.run(['curl','-fs','--retry','3','--max-time','360','-o',str(local),url])
+                  if proc.returncode:
+                      raise ValueError('Cannot fetch ' + name)
+                  with local.open('rb') as stream:
+                      assert hashlib.file_digest(stream, 'sha256').hexdigest() == digest
+                  remote = 'https://uploads.github.com/' + path + '/assets?name=' + name
+                  info = json.loads(subprocess.check_output(['gh','api',remote,'-X','POST','--input',str(local),
+                                                             '-H','Content-Type: application/zip']))
+                  assert info['digest'] == 'sha256:' + digest and info['state'] == 'uploaded'
+                  print(name, digest, flush=True)
+          with concurrent.futures.ThreadPoolExecutor(3) as pool:
+              list(pool.map(upload, files))
+          PY
