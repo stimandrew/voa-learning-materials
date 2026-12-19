@@ -1,6 +1,14 @@
 # voa-learning-materials
 
-Двуязычные учебные материалы для VOA Learning English. В [релизах](../../releases) размещаются American History, Words and Their Stories и Science.
+Двуязычные учебные материалы для VOA Learning English. В [релизах](../../releases) доступны 3 788 выпусков пяти серий.
+
+| Серия | Выпусков |
+|---|---:|
+| [American History](../../releases/tag/history-v1) | 240 |
+| [Words and Their Stories](../../releases/tag/words-v1) | 669 |
+| [Science & Technology](../../releases/tag/science-v1) | 2 650 |
+| [American Stories](../../releases/tag/stories-v1) | 181 |
+| [America’s National Parks](../../releases/tag/parks-v1) | 48 |
 
 В каждом архиве серии находятся отдельные ZIP-файлы выпусков. Внутри выпуска лежат текст с синхронизацией, иллюстрации и оригинальная запись. Файл catalog.zip содержит оглавление и миниатюры, search.zip — индекс полнотекстового поиска.
 
