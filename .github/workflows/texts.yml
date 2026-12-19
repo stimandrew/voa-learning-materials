@@ -1,0 +1,19 @@
+name: Package offline texts
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        series: [history, words, science]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/collect_texts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERIES: ${{ matrix.series }}
