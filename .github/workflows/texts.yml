@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        series: [history, words, science]
+        series: [history, words, science, stories, parks]
     steps:
       - uses: actions/checkout@v4
       - run: python3 .github/collect_texts.py

@@ -27,11 +27,11 @@ jobs:
           release = json.loads(subprocess.check_output(['gh', 'api', path]))
           assert release['draft']
           series = release['tag_name'].split('-')[0]
-          assert series in ('history', 'words', 'science')
+          assert series in ('history', 'words', 'science', 'stories', 'parks')
           files = json.loads(json.load(open(os.environ['GITHUB_EVENT_PATH']))['inputs']['packages'])
           def upload(entry):
               name, digest, url = entry
-              assert re.fullmatch(rf'(?:catalog|search|{series}-\d{{4}}-\d{{4}})\.zip', name)
+              assert re.fullmatch(rf'(?:catalog|search|texts|{series}-\d{{4}}-\d{{4}})\.zip', name)
               assert urlparse(url).hostname == 'release-assets.githubusercontent.com'
               assert urlparse(url).scheme == 'https' and re.fullmatch('[a-f0-9]{64}', digest)
               with tempfile.TemporaryDirectory() as temp:
