@@ -1,4 +1,4 @@
-"""Reproduce the two offline editions from immutable v1 archives and pinned revisions."""
+"""Reproduce the offline editions from immutable v1 archives and pinned revisions."""
 import hashlib
 import json
 import lzma
@@ -42,6 +42,21 @@ def prepare(page, changes):
         assert sorted(lookup) == sorted(i for group in order.values() for i in group)
         for key, group in order.items():
             page['blocks'][int(key)]['parts'] = [lookup[i] for i in group]
+    # A note may actually be spoken, for example a question for listeners.
+    # Preserve both languages and the original block order in that case.
+    for index in changes.get('spokenNotes', []):
+        block = page['blocks'][index]
+        assert set(block) == {'note'}
+        page['blocks'][index] = {'parts': [{'copy': block['note'], 'cue': len(page['cues'])}]}
+        page['cues'].append([-1, -1, -1])
+    for source, start, target in changes.get('moveParts', []):
+        # A closing announcement or a riddle may precede the answer in print
+        # and occur elsewhere on the recording. Keep the bilingual pair together.
+        block = page['blocks'][source]
+        destination = page['blocks'][target]
+        assert source != target and 0 <= start < len(block['parts'])
+        destination['parts'].extend(block['parts'][start:])
+        del block['parts'][start:]
     for key, pairs in changes.get('insert', {}).items():
         restored = []
         for pair in pairs:
