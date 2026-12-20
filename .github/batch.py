@@ -9,6 +9,7 @@ from zipfile import ZipFile
 import recognize
 
 pins = {
+    'words': ('cf3c9ddfa3b9b353a5a619b6cdcc58b9c0c07aebbcf7ceff7b0b697501de5564', 669),
     'science': ('13460c9411bfecd345d902e2f492717311d08e29e0024a5b8032e9ef1f95e907', 2650),
     'parks': ('57d5ec4f4fee3efaa973ca0688f7c0ee1e73060ce9fe722c5262fc83d6613211', 48),
 }

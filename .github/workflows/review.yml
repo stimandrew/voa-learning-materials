@@ -1,4 +1,4 @@
-name: Collect Science and Parks measurements
+name: Collect episode measurements
 on:
   workflow_dispatch:
     inputs:
@@ -6,7 +6,7 @@ on:
         type: string
         required: true
       groups:
-        description: 'JSON list of groups (0 for Parks, 1–9 for Science, 10 and 11 for the halves of group 8)'
+        description: 'JSON list of groups (0 for Parks, 1–9 for Science, 10 and 11 for the halves of group 8, 12–16 for Words)'
         type: string
         required: true
 permissions:
@@ -25,11 +25,15 @@ jobs:
           RUN: ${{ inputs.speech_run }}
           GROUP: ${{ matrix.group }}
         run: |
-          [[ "$GROUP" =~ ^([0-9]|1[01])$ ]] && [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$GROUP" =~ ^([0-9]|1[0-6])$ ]] && [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
           if ((GROUP == 0)); then
             series=parks
             first=1
             last=48
+          elif ((GROUP >= 12)); then
+            series=words
+            first=$((1+160*(GROUP-12)))
+            last=$((first+159<669 ? first+159 : 669))
           elif ((GROUP >= 10)); then
             series=science
             first=$((2241+160*(GROUP-10)))
