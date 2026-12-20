@@ -1,0 +1,49 @@
+name: Collect Science and Parks measurements
+on:
+  workflow_dispatch:
+    inputs:
+      speech_run:
+        type: string
+        required: true
+      groups:
+        description: 'JSON list of groups (0 for Parks, 1–9 for Science)'
+        type: string
+        required: true
+permissions:
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(inputs.groups) }}
+    steps:
+      - name: Gather verified measurements for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.speech_run }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          [[ "$GROUP" =~ ^[0-9]$ ]] && [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
+          if ((GROUP == 0)); then
+            series=parks
+            first=1
+            last=48
+          else
+            series=science
+            first=$((320*(GROUP-1)+1))
+            last=$((320*GROUP<2650 ? 320*GROUP : 2650))
+          fi
+          for ((i=first; i<=last; i+=40)); do
+            gh run download "$RUN" --repo "$GITHUB_REPOSITORY" -n "words-$series-$i" -D "batch-$i"
+            mkdir -p "$series"
+            cp "batch-$i/$series/"* "$series/"
+          done
+          for ((i=first; i<=last; ++i)); do
+            test -s "$series/$i.json"
+            test -s "$series/$i.bin"
+          done
+          tar -cJf times.tar.xz "$series"
+          sha256sum times.tar.xz
+          base64 -w 4096 times.tar.xz | sed 's/^/TIMINGS /'
