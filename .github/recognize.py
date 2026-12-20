@@ -1,0 +1,57 @@
+"""Measure English CTC emissions in overlapping windows of verified public MP3s."""
+import hashlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import zipfile
+
+import imageio_ffmpeg
+import numpy as np
+import sherpa_onnx
+
+BASE = 'https://github.com/stimandrew/voa-learning-materials/releases/download/stories-v1/'
+model = Path('sherpa-onnx-nemo-fast-conformer-ctc-en-24500-int8')
+recognizer = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
+    model=str(model/'model.int8.onnx'), tokens=str(model/'tokens.txt'), num_threads=2)
+
+
+def fetch(name, sha, *args):
+    data = subprocess.check_output(['curl', '--retry', '5', '--retry-all-errors', '-fsSL', *args, BASE+name])
+    if hashlib.sha256(data).hexdigest() != sha:
+        raise ValueError(name)
+    return zipfile.ZipFile(io.BytesIO(data))
+
+
+def measure(mp3):
+    pcm = subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-i', 'pipe:0',
+                                   '-ac', '1', '-ar', '16000', '-f', 'f32le', 'pipe:1'], input=mp3)
+    audio = np.frombuffer(pcm, np.float32)
+    tokens = []
+    for start in range(0, len(audio), 16000*36):
+        base = max(0, start - 16000*3)
+        stream = recognizer.create_stream()
+        stream.accept_waveform(16000, audio[base:start+16000*39])
+        recognizer.decode_stream(stream)
+        for token, stamp in zip(stream.result.tokens, stream.result.timestamps, strict=True):
+            ms = round(base/16 + stamp*1000)
+            if start//16 <= ms < start//16 + 36000:
+                tokens.append([ms, token])
+    if len(tokens) < 50:
+        raise ValueError('No English speech detected')
+    return dict(duration=len(audio)//16, tokens=tokens)
+
+
+if __name__ == '__main__':
+    with fetch('catalog.zip', '066796f658faaaea5116a0c558737c51c9b1c4cd30ff3b19318bff3dc4594457') as archive:
+        files = json.loads(archive.read('stories-files.json'))
+    Path('output').mkdir(exist_ok=True)
+    first = int(sys.argv[1])
+    for n in range(first, 182 if first == 172 else first + 9):
+        row = files[n]
+        start = row['offset']
+        with fetch(row['file'], row['sha'], '--range', f"{start}-{start+row['size']-1}") as archive:
+            data = measure(archive.read(f'audio/{n}.mp3'))
+        print(n, data['duration'], len(data['tokens']), flush=True)
+        Path(f'output/{n}.json').write_text(json.dumps(dict(sha=row['sha'], **data), ensure_ascii=False))

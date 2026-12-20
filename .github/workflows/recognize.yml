@@ -1,0 +1,31 @@
+name: Measure American Stories word times
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recognize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        start: [1, 10, 19, 28, 37, 46, 55, 64, 73, 82, 91, 100, 109, 118, 127, 136, 145, 154, 163, 172]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install English speech recognizer
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install sherpa-onnx==2.0.4 numpy imageio-ffmpeg
+          model=sherpa-onnx-nemo-fast-conformer-ctc-en-24500-int8.tar.bz2
+          curl -fsSL --retry 4 "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$model" -o model.tbz
+          echo 'b09553b0f4cbb0717bbad2f2b996641f63e1482bd5e4ffa4443da7cf36ab0b8e  model.tbz' | sha256sum -c
+          tar xjf model.tbz
+      - run: .venv/bin/python .github/recognize.py ${{ matrix.start }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: words-${{ matrix.start }}
+          path: output/*.json
+          retention-days: 2
