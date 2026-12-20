@@ -24,10 +24,13 @@ def fetch(name, sha, *args):
     return zipfile.ZipFile(io.BytesIO(data))
 
 
-def measure(mp3):
+def measure(mp3, levels=None):
     pcm = subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-i', 'pipe:0',
                                    '-ac', '1', '-ar', '16000', '-f', 'f32le', 'pipe:1'], input=mp3)
     audio = np.frombuffer(pcm, np.float32)
+    if levels is not None:
+        energy = np.mean(np.square(audio[:len(audio)//320*320].reshape(-1,320)), axis=1)
+        (-10*np.log10(1e-10+energy)).clip(0,100).round().astype('u1').tofile(levels)
     tokens = []
     for start in range(0, len(audio), 16000*36):
         base = max(0, start - 16000*3)
@@ -38,7 +41,7 @@ def measure(mp3):
             ms = round(base/16 + stamp*1000)
             if start//16 <= ms < start//16 + 36000:
                 tokens.append([ms, token])
-    if len(tokens) < 50:
+    if levels is None and len(tokens) < 50:
         raise ValueError('No English speech detected')
     return dict(duration=len(audio)//16, tokens=tokens)
 
