@@ -1,0 +1,39 @@
+name: Collect measured story timings
+on:
+  workflow_dispatch:
+    inputs:
+      speech_run:
+        required: true
+        type: string
+      levels_run:
+        required: true
+        type: string
+permissions:
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.speech_run }}
+          pattern: words-*
+          merge-multiple: true
+          path: words
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.levels_run }}
+          pattern: levels-*
+          merge-multiple: true
+          path: levels
+      - name: Export the measurements for editorial review
+        run: |
+          for n in {1..181}; do
+            test -s "words/$n.json"
+            test -s "levels/$n.bin"
+          done
+          tar -cJf times.tar.xz words/*.json levels/*.bin
+          sha256sum times.tar.xz
+          base64 -w 4096 times.tar.xz | sed 's/^/TIMINGS /'
