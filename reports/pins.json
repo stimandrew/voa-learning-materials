@@ -5,5 +5,12 @@
     "catalog": "57d5ec4f4fee3efaa973ca0688f7c0ee1e73060ce9fe722c5262fc83d6613211",
     "patch": "0ac2c9d9e880b3254c8b6447c58bd4ad2a9b1667f2cb90a3dc400f73cb2afbff",
     "pages": "33bfe8a0cbf25c748e422bd7ff1ec2313d61369d4efa6b1830c1dd97cef546a0"
+  },
+  "science": {
+    "count": 2650,
+    "original": "cebf39eb380cca9b6e18ec6ec0d27e6bd52c1ccaf1932769f92e9be444b87986",
+    "catalog": "13460c9411bfecd345d902e2f492717311d08e29e0024a5b8032e9ef1f95e907",
+    "patch": "90cf1a9372f930b9a76145ecd23ca1d9270e3ad204e4008dc0ecce956b2fb1d4",
+    "pages": "b683c97036551dfbb3c10579d430027620a6778c5a7a6f6d94a8a1c014344775"
   }
 }

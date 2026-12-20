@@ -10,6 +10,8 @@
 | [American Stories](../../releases/tag/stories-v1) | 181 |
 | [America’s National Parks](../../releases/tag/parks-v1) | 48 |
 
+Для [Science & Technology](../../releases/tag/science-reading-v2) и [America’s National Parks](../../releases/tag/parks-reading-v2) доступны обновлённые тексты и [таблицы проверки](reports/). Аудио и иллюстрации для этих текстов берутся из соответствующих релизов v1.
+
 Для American Stories используйте [обновлённые тексты](../../releases/tag/stories-reading-v2) вместе с аудиозаписями из stories-v1. В [отчёте по 181 выпуску](stories/) приведены результаты проверки. Прежние тексты и индекс в stories-v1 сохранены для старых версий приложения.
 
 В каждом архиве серии находятся отдельные ZIP-файлы выпусков. Внутри выпуска лежат текст с синхронизацией, иллюстрации и оригинальная запись. Файл catalog.zip содержит оглавление и миниатюры, search.zip — индекс полнотекстового поиска.

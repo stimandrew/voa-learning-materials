@@ -29,6 +29,25 @@ def prepare(page, changes):
             continue
         left, right, replacement = edit
         pair[1] = pair[1][:left] + replacement + pair[1][len(pair[1])-right:]
+    for key, en in changes.get('english', {}).items():
+        parts = [p for b in page['blocks'] for p in b.get('parts', [])]
+        assert parts[int(key)]['cue'] == int(key)
+        parts[int(key)]['copy'][0] = en
+    if 'order' in changes:
+        # Keep each English/Russian pair intact when the broadcast and
+        # print editions put paragraphs in a different order.
+        order = changes['order']
+        old = [p for key in order for p in page['blocks'][int(key)]['parts']]
+        lookup = {p['cue']: p for p in old}
+        assert sorted(lookup) == sorted(i for group in order.values() for i in group)
+        for key, group in order.items():
+            page['blocks'][int(key)]['parts'] = [lookup[i] for i in group]
+    for key, pairs in changes.get('insert', {}).items():
+        restored = []
+        for pair in pairs:
+            restored.append({'copy': pair, 'cue': len(page['cues'])})
+            page['cues'].append([-1, -1, -1])
+        page['blocks'].insert(int(key), {'parts': restored})
     blocks = []
     for block in page['blocks']:
         if 'Automatic translation and approximate timing' in block.get('note', [''])[0]:
@@ -49,6 +68,13 @@ def prepare(page, changes):
             block['parts'] = keep
         blocks.append(block)
     page['blocks'] = blocks
+    if changes.get('textOnly'):
+        page['textOnly'] = True
+        page['details'] = [s.rsplit(' · ', 1)[0] for s in page['details']]
+        page['blocks'] = [b for b in blocks if 'download' not in b]
+        page['blocks'].insert(0, {'note': [
+            'The original recording contains no audible speech. This episode is available for reading only.',
+            'В исходной записи нет слышимой речи. Выпуск доступен только для чтения.']})
     return page
 
 
@@ -70,7 +96,7 @@ def apply(doc, times):
             end = start + duration
             part['cue'] = len(doc['cues'])
             doc['cues'].append([start, end, block_id])
-    assert not list(slots) and doc['cues']
+    assert not list(slots) and bool(doc['cues']) != bool(doc.get('textOnly'))
     return json.dumps(doc, ensure_ascii=False).encode()
 
 
