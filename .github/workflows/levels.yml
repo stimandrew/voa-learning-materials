@@ -1,0 +1,25 @@
+name: Measure American Stories pauses
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  levels:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        start: [1, 41, 81, 121, 161]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install numpy imageio-ffmpeg
+          .venv/bin/python .github/levels.py ${{ matrix.start }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levels-${{ matrix.start }}
+          path: levels/*.bin
+          retention-days: 2
