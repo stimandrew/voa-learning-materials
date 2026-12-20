@@ -1,0 +1,33 @@
+name: Restore the recording of Science 2607
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the two staged archives before publishing
+        run: |
+          set -euo pipefail
+          # Staged blobs have no branch or commit. Keep the durable copies in Releases.
+          blob() {
+            gh api "repos/$GH_REPO/git/blobs/$1" -H 'Accept: application/vnd.github.raw+json'
+          }
+          blob 3617077d472c1a9382399b6fa68a1a5a497e3bae > science-2607-text.zip
+          for id in 954d1bc81377b99a94ec6b753821fa5638df48e4 6451280f18ba31ce5da14c2d0a2ec9a78366f201 fc7ddcb2606ef35f510e5bc93a7c59858dd14365; do
+            blob "$id" >> science-2607.zip
+          done
+          echo 'e76fc0ed711860af0c71079682d07c2511c6f39b1c8e7476413e7c0124af6c01  science-2607-text.zip' | sha256sum -c
+          echo 'c137d84f5c8295ed8ccd4d0f002be572d80f687c0fb45a557558503c24a5a477  science-2607.zip' | sha256sum -c
+          unzip -p science-2607.zip 2607.zip > episode.zip
+          unzip -p episode.zip audio/2607.mp3 > 2607.mp3
+          echo '6d13f48dd4b5c73ed5cbb02e7d99e760a8761380274c64c26a7db3f95cce9aaf  2607.mp3' | sha256sum -c
+          cmp <(unzip -p episode.zip story.json) <(unzip -p science-2607-text.zip 2607.json)
+          test "$(gh release view science-2607-v2 --json isDraft --jq .isDraft)" = true
+          gh release upload science-2607-v2 science-2607-text.zip science-2607.zip
+          gh release edit science-2607-v2 --draft=false --latest=false

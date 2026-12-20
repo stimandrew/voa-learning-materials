@@ -1,4 +1,4 @@
-name: Publish revised Science and Parks transcripts
+name: Publish revised bilingual transcripts
 run-name: "${{ inputs.series }} · ${{ inputs.part }} · ${{ inputs.batch }}"
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
       series:
         type: choice
         required: true
-        options: [parks, science]
+        options: [parks, science, words]
       part:
         description: 'Revision fragment number, or publish'
         required: true
@@ -84,6 +84,8 @@ jobs:
         run: |
           if [[ "$SERIES" = science ]]; then
             title="Science & Technology · 1–2650"
+          elif [[ "$SERIES" = words ]]; then
+            title="Words and Their Stories · 1–669"
           else
             title="America’s National Parks · 1–48"
           fi
