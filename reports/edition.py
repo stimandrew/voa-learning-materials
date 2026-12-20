@@ -1,0 +1,98 @@
+"""Reproduce the two offline editions from immutable v1 archives and pinned revisions."""
+import hashlib
+import json
+import lzma
+from pathlib import Path
+import sys
+from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def strings(doc):
+    yield doc['headlines']
+    for block in doc['blocks']:
+        for key in ('note', 'caption', 'credit'):
+            if block.get(key):
+                yield block[key]
+        for part in block.get('parts', []):
+            yield part['copy']
+
+
+def prepare(page, changes):
+    """Apply string edits and keep the original cue numbers for the speech audit."""
+    for i, pair in enumerate(strings(page)):
+        edit = changes.get(str(i))
+        if edit is None:
+            continue
+        left, right, replacement = edit
+        pair[1] = pair[1][:left] + replacement + pair[1][len(pair[1])-right:]
+    blocks = []
+    for block in page['blocks']:
+        if 'Automatic translation and approximate timing' in block.get('note', [''])[0]:
+            continue
+        if 'parts' in block:
+            keep = []
+            for part in block['parts']:
+                en = part['copy'][0]
+                if not any(c.isascii() and c.isalnum() for c in en):
+                    continue
+                if keep and (keep[-1]['copy'][0].endswith('Wrangell-St.') or
+                             (en == 'EDT.' and keep[-1]['copy'][0].endswith('3 a.m.'))):
+                    keep[-1]['copy'][0] += ' ' + en
+                else:
+                    keep.append(part)
+            if not keep:
+                continue
+            block['parts'] = keep
+        blocks.append(block)
+    page['blocks'] = blocks
+    return page
+
+
+def apply(doc, times):
+    doc['cues'] = []
+    slots = iter(times)
+    end = 0
+    for block_id, block in enumerate(doc['blocks']):
+        for part in block.get('parts', []):
+            assert all(part['copy'])
+            delta = next(slots)
+            if delta is None:
+                del part['cue']
+                part['unspoken'] = True
+                continue
+            gap, duration = delta
+            assert gap >= 0 and duration > 0
+            start = end + gap
+            end = start + duration
+            part['cue'] = len(doc['cues'])
+            doc['cues'].append([start, end, block_id])
+    assert not list(slots) and doc['cues']
+    return json.dumps(doc, ensure_ascii=False).encode()
+
+
+def rebuild(series):
+    pin = json.loads(Path(__file__).with_name('pins.json').read_text())[series]
+    original, edits = Path('original.zip'), Path(series+'.patch.xz')
+    assert digest(original) == pin['original']
+    assert digest(edits) == pin['patch']
+    entries = json.loads(lzma.decompress(edits.read_bytes()))
+    assert len(entries) == pin['count']
+    h = hashlib.sha256()
+    with ZipFile(original) as src, ZipFile('texts.zip','w') as dst:
+        for i,(changes,times,overrides) in enumerate(entries,1):
+            name = f'{i}.json'
+            doc = prepare(json.loads(src.read(name)), changes)
+            assert doc['episode'] == i
+            raw = apply(doc,times)
+            h.update(raw)
+            dst.writestr(ZipInfo(name), raw, ZIP_DEFLATED)
+    assert h.hexdigest() == pin['pages']
+    print(series, len(entries), digest(Path('texts.zip')))
+
+
+if __name__ == '__main__':
+    rebuild(sys.argv[1])

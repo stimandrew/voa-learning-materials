@@ -1,0 +1,92 @@
+name: Publish revised Science and Parks transcripts
+run-name: "${{ inputs.series }} · ${{ inputs.part }} · ${{ inputs.batch }}"
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: Revision digest prefix
+        required: true
+      series:
+        type: choice
+        required: true
+        options: [parks, science]
+      part:
+        description: 'Revision fragment number, or publish'
+        required: true
+      data:
+        description: 'Base64 revision fragment, or the successful fragment run IDs in order'
+        required: true
+      measurements:
+        description: 'Run of batch.yml with all measurements for this series'
+        required: false
+permissions: {}
+jobs:
+  stage:
+    if: inputs.part != 'publish'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Stage corrections outside Git
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, pathlib
+          inputs = json.load(open(os.environ['GITHUB_EVENT_PATH']))['inputs']
+          assert inputs['part'].isdigit()
+          pathlib.Path('chunk').write_bytes(base64.b64decode(inputs['data'], validate=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.series }}-${{ inputs.part }}
+          path: chunk
+          retention-days: 1
+  publish:
+    if: inputs.part == 'publish' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04
+    env:
+      SERIES: ${{ inputs.series }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Rebuild bilingual texts from pinned sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ inputs.data }}
+        run: |
+          [[ "$RUNS" =~ ^[0-9]+(\ [0-9]+)*$ ]]
+          i=0
+          for run in $RUNS; do
+            i=$((i+1))
+            gh run download "$run" -n "$SERIES-$i" -D "part-$i"
+            cat "part-$i/chunk" >> "$SERIES.patch.xz"
+          done
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$SERIES-v1"
+          curl --retry 4 -fsSL "$base/texts.zip" -o original.zip
+          curl --retry 4 -fsSL "$base/catalog.zip" -o catalog.zip
+          python3 reports/edition.py "$SERIES"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.measurements }}
+          pattern: words-${{ inputs.series }}-*
+          merge-multiple: true
+          path: measurements
+      - name: Calculate all intervals independently before publishing
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install numpy==2.5.5 rapidfuzz==4.0.1
+          .venv/bin/python reports/verify.py "$SERIES" "measurements/$SERIES"
+      - name: Publish only corrected texts, audit and revisions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$SERIES" = science ]]; then
+            title="Science & Technology · 1–2650"
+          else
+            title="America’s National Parks · 1–48"
+          fi
+          gh release create "$SERIES-reading-v2" --target "$GITHUB_SHA" --latest=false \
+            --title "$title" --notes "Подсветка фраз пересчитана по оригинальным MP3. Русские тексты проверены автоматически и отредактированы выборочно. В таблице приведены результаты по каждому выпуску. Аудио и иллюстрации остались в $SERIES-v1." \
+            texts.zip "$SERIES.patch.xz" "reports/$SERIES.csv"
