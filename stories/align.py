@@ -1,8 +1,5 @@
 """Align a reviewed English transcript to CTC tokens. All times are MP3 milliseconds."""
-import json
 import re
-from pathlib import Path
-from statistics import median
 
 import numpy as np
 from rapidfuzz.distance import Levenshtein
@@ -62,16 +59,16 @@ def adjust_start(t, levels):
 
 
 # Manually checked boundaries for overlapping dialogue, merged tokens,
-# abbreviated titles and closing music. Keyed by episode and source cue.
+# abbreviated titles and closing music. Keyed by episode and revised cue.
 edges = {
-    (20,11):(17640,18500), (20,12):(18540,None), (20,180):(None,823300),
-    (25,5):(38200,None), (73,0):(1360,3000), (73,2):(7760,None),
-    (89,0):(5200,7000), (89,2):(11600,None), (95,129):(None,814800),
-    (97,132):(None,892300), (100,126):(None,884900), (108,125):(None,884900),
+    (20,4):(17640,18500), (20,5):(18540,None), (20,166):(None,823300),
+    (25,5):(38200,None), (73,0):(1360,3000), (73,1):(7760,None),
+    (89,0):(5200,7000), (89,1):(11600,None), (95,125):(None,814800),
+    (97,131):(None,892300), (100,125):(None,884900), (108,125):(None,884900),
     (121,0):(None,6400), (121,1):(29400,None), (125,126):(None,852100),
     (135,0):(480,5000), (135,132):(None,892400), (136,149):(None,851000),
-    (153,126):(None,884800), (169,65):(255100,256400), (169,69):(267500,268800),
-    (170,0):(240,4800), (170,219):(None,892000),
+    (153,125):(None,884800), (169,34):(255100,256400), (169,37):(267500,268800),
+    (170,0):(240,4800), (170,137):(None,892000),
 }
 
 def align(page, speech, levels, debug):
@@ -92,11 +89,11 @@ def align(page, speech, levels, debug):
                 start -= min(360*(found[0]-a), max(0,start-prev))
             if b-found[-1]>1:
                 end += 290*(b-1-found[-1])
-        left, right = edges.get((page['episode'],p['old']), (None,None))
+        left, right = edges.get((page['episode'],p['cue']), (None,None))
         start, end = left if left is not None else start, right or end
         starts.append(start)
         ends.append(end)
-        debug.append([p['old'],len(hits),b-a, start, end, ' '.join(ref[a:b])])
+        debug.append([p['cue'],len(hits),b-a, start, end, ' '.join(ref[a:b])])
     for j,t in enumerate(starts):
         if t is None:
             right = next((k for k in range(j+1,len(rows)) if starts[k] is not None),len(rows))
