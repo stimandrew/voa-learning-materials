@@ -26,5 +26,12 @@
     "catalog": "d47f0c0eb36b50b18a8f24e724f4e1ab764b6b0b438c70cb0a12496f208cecaa",
     "patch": "4f4fc6432b78f1ae7c0b1a3c9decddfedde276df0f872c0fdd509f5082c4d2f9",
     "pages": "10fa650981cf986eb45b5083feba063889532ad8c031f5b1fbe60c511332b2f9"
+  },
+  "stories": {
+    "count": 181,
+    "original": "bdfde1a207e73041a0c82dea9a898704c75d1d32ad63bcd608444d64178a5de0",
+    "catalog": "066796f658faaaea5116a0c558737c51c9b1c4cd30ff3b19318bff3dc4594457",
+    "patch": "7d4a8ea0df78562fc18e3da0e91745a6998e227fbf45fa71594f21659c923636",
+    "pages": "58d4c06903e39886945061f05b9ed3e5fe2c14acadd14c0cdabcb1bd13b64cba"
   }
 }

@@ -9,7 +9,7 @@ on:
       series:
         type: choice
         required: true
-        options: [parks, science, words, history]
+        options: [parks, science, words, history, stories]
       part:
         description: 'Revision fragment number, or publish'
         required: true
@@ -63,7 +63,11 @@ jobs:
             cat "part-$i/chunk" >> "$SERIES.patch.xz"
           done
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$SERIES-v1"
-          curl --retry 4 -fsSL "$base/texts.zip" -o original.zip
+          source="$base"
+          if [[ "$SERIES" = stories ]]; then
+            source="https://github.com/$GITHUB_REPOSITORY/releases/download/stories-reading-v2"
+          fi
+          curl --retry 4 -fsSL "$source/texts.zip" -o original.zip
           curl --retry 4 -fsSL "$base/catalog.zip" -o catalog.zip
           python3 reports/edition.py "$SERIES"
       - uses: actions/download-artifact@v4
@@ -82,7 +86,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$SERIES" = history ]]; then
+          edition=reading-v2
+          if [[ "$SERIES" = stories ]]; then
+            title="American Stories · 1–181 · Третья редакция"
+            edition=reading-v3
+          elif [[ "$SERIES" = history ]]; then
             title="American History · 1–240"
           elif [[ "$SERIES" = science ]]; then
             title="Science & Technology · 1–2650"
@@ -91,6 +99,6 @@ jobs:
           else
             title="America’s National Parks · 1–48"
           fi
-          gh release create "$SERIES-reading-v2" --target "$GITHUB_SHA" --latest=false \
+          gh release create "$SERIES-$edition" --target "$GITHUB_SHA" --latest=false \
             --title "$title" --notes "Подсветка фраз пересчитана по оригинальным аудиозаписям. Русские тексты проверены автоматически и отредактированы выборочно. В таблице приведены результаты по каждому выпуску. Аудио и иллюстрации остались в $SERIES-v1." \
             texts.zip "$SERIES.patch.xz" "reports/$SERIES.csv"

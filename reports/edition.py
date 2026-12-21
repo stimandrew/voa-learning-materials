@@ -60,6 +60,28 @@ def prepare(page, changes):
         assert target['copy'][0].startswith(label[0])
         target['copy'][0] = target['copy'][0][len(label[0]):].lstrip()
         paragraph.insert(pos, {'copy': label})
+    # Parallel sentence cuts are character offsets into the edited bilingual
+    # pair. Preserve punctuation and the first cue for before/after comparison.
+    for key, cuts in changes.get('split', {}).items():
+        target = lines[int(key)]
+        paragraph = next(b['parts'] for b in page['blocks'] if any(
+            part is target for part in b.get('parts', [])))
+        pos = next(i for i, part in enumerate(paragraph) if part is target)
+        en, ru = target['copy']
+        fragments = []
+        a = b = 0
+        for x, y in [*cuts, (len(en), len(ru))]:
+            assert a < x <= len(en) and b < y <= len(ru)
+            pair = [en[a:x].strip(), ru[b:y].strip()]
+            assert all(pair)
+            cue = target['cue']
+            if fragments:
+                cue = len(page['cues'])
+                page['cues'].append([-1, -1, -1])
+            fragments.append({'copy': pair, 'cue': cue})
+            a, b = x, y
+        assert [' '.join(p['copy'][i] for p in fragments) for i in (0, 1)] == [en, ru]
+        paragraph[pos:pos+1] = fragments
     if 'order' in changes:
         # Keep each English/Russian pair intact when the broadcast and
         # print editions put paragraphs in a different order.
