@@ -24,7 +24,7 @@ def fetch(name, sha, *args):
     return zipfile.ZipFile(io.BytesIO(data))
 
 
-def measure(mp3, levels=None):
+def measure(mp3, levels=None, *, short_windows=False):
     pcm = subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-i', 'pipe:0',
                                    '-ac', '1', '-ar', '16000', '-f', 'f32le', 'pipe:1'], input=mp3)
     audio = np.frombuffer(pcm, np.float32)
@@ -32,14 +32,19 @@ def measure(mp3, levels=None):
         energy = np.mean(np.square(audio[:len(audio)//320*320].reshape(-1,320)), axis=1)
         (-10*np.log10(1e-10+energy)).clip(0,100).round().astype('u1').tofile(levels)
     tokens = []
-    for start in range(0, len(audio), 16000*36):
+    step = 18 if short_windows else 36
+    for start in range(0, len(audio), 16000*step):
         base = max(0, start - 16000*3)
         stream = recognizer.create_stream()
-        stream.accept_waveform(16000, audio[base:start+16000*39])
+        window = audio[base:start+16000*(step+3)]
+        if short_windows:
+            # Only normalize the recognizer input. Keep the original gain for RMS.
+            window = window * min(12., .9 / max(.001, float(np.max(np.abs(window)))))
+        stream.accept_waveform(16000, window)
         recognizer.decode_stream(stream)
         for token, stamp in zip(stream.result.tokens, stream.result.timestamps, strict=True):
             ms = round(base/16 + stamp*1000)
-            if start//16 <= ms < start//16 + 36000:
+            if start//16 <= ms < start//16 + step*1000:
                 tokens.append([ms, token])
     if levels is None and len(tokens) < 50:
         raise ValueError('No English speech detected')

@@ -2,6 +2,10 @@ name: Measure original English speech and pauses
 on:
   workflow_dispatch:
     inputs:
+      stories:
+        type: boolean
+        description: Remeasure 181 American Stories with shorter normalized windows
+        default: false
       history:
         type: boolean
         description: Measure the 240 American History recordings
@@ -19,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: ${{ fromJSON(inputs.history && '["history-1", "history-17", "history-33", "history-49", "history-65", "history-81", "history-97", "history-113", "history-129", "history-145", "history-161", "history-177", "history-193", "history-209", "history-225"]' || inputs.words && '["words-1", "words-41", "words-81", "words-121", "words-161", "words-201", "words-241", "words-281", "words-321", "words-361", "words-401", "words-441", "words-481", "words-521", "words-561", "words-601", "words-641"]' || '["parks-1", "parks-41", "science-1", "science-41", "science-81", "science-121", "science-161", "science-201", "science-241", "science-281", "science-321", "science-361", "science-401", "science-441", "science-481", "science-521", "science-561", "science-601", "science-641", "science-681", "science-721", "science-761", "science-801", "science-841", "science-881", "science-921", "science-961", "science-1001", "science-1041", "science-1081", "science-1121", "science-1161", "science-1201", "science-1241", "science-1281", "science-1321", "science-1361", "science-1401", "science-1441", "science-1481", "science-1521", "science-1561", "science-1601", "science-1641", "science-1681", "science-1721", "science-1761", "science-1801", "science-1841", "science-1881", "science-1921", "science-1961", "science-2001", "science-2041", "science-2081", "science-2121", "science-2161", "science-2201", "science-2241", "science-2281", "science-2321", "science-2361", "science-2401", "science-2441", "science-2481", "science-2521", "science-2561", "science-2601", "science-2641"]') }}
+        batch: ${{ fromJSON(inputs.stories && '["stories-1", "stories-13", "stories-25", "stories-37", "stories-49", "stories-61", "stories-73", "stories-85", "stories-97", "stories-109", "stories-121", "stories-133", "stories-145", "stories-157", "stories-169", "stories-181"]' || inputs.history && '["history-1", "history-17", "history-33", "history-49", "history-65", "history-81", "history-97", "history-113", "history-129", "history-145", "history-161", "history-177", "history-193", "history-209", "history-225"]' || inputs.words && '["words-1", "words-41", "words-81", "words-121", "words-161", "words-201", "words-241", "words-281", "words-321", "words-361", "words-401", "words-441", "words-481", "words-521", "words-561", "words-601", "words-641"]' || '["parks-1", "parks-41", "science-1", "science-41", "science-81", "science-121", "science-161", "science-201", "science-241", "science-281", "science-321", "science-361", "science-401", "science-441", "science-481", "science-521", "science-561", "science-601", "science-641", "science-681", "science-721", "science-761", "science-801", "science-841", "science-881", "science-921", "science-961", "science-1001", "science-1041", "science-1081", "science-1121", "science-1161", "science-1201", "science-1241", "science-1281", "science-1321", "science-1361", "science-1401", "science-1441", "science-1481", "science-1521", "science-1561", "science-1601", "science-1641", "science-1681", "science-1721", "science-1761", "science-1801", "science-1841", "science-1881", "science-1921", "science-1961", "science-2001", "science-2041", "science-2081", "science-2121", "science-2161", "science-2201", "science-2241", "science-2281", "science-2321", "science-2361", "science-2401", "science-2441", "science-2481", "science-2521", "science-2561", "science-2601", "science-2641"]') }}
     steps:
       - uses: actions/checkout@v4
         with:

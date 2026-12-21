@@ -6,7 +6,7 @@ on:
         type: string
         required: true
       groups:
-        description: 'JSON list of groups (0 for Parks, 1–9 for Science, 10 and 11 for the halves of group 8, 12–16 for Words, 17–21 for History)'
+        description: 'JSON list of groups (0 for Parks, 1–9 for Science, 10 and 11 for the halves of group 8, 12–16 for Words, 17–21 for History, 22–25 for Stories)'
         type: string
         required: true
 permissions:
@@ -25,9 +25,14 @@ jobs:
           RUN: ${{ inputs.speech_run }}
           GROUP: ${{ matrix.group }}
         run: |
-          [[ "$GROUP" =~ ^([0-9]|1[0-9]|2[01])$ ]] && [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$GROUP" =~ ^([0-9]|1[0-9]|2[0-5])$ ]] && [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
           stride=40
-          if ((GROUP >= 17)); then
+          if ((GROUP >= 22)); then
+            series=stories
+            stride=12
+            first=$((1+48*(GROUP-22)))
+            last=$((first+47<181 ? first+47 : 181))
+          elif ((GROUP >= 17)); then
             series=history
             stride=16
             first=$((1+48*(GROUP-17)))
