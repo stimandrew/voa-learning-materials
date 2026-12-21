@@ -39,6 +39,7 @@ jobs:
             last=$((first+47))
           elif ((GROUP == 0)); then
             series=parks
+            stride=12
             first=1
             last=48
           elif ((GROUP >= 12)); then

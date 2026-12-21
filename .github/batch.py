@@ -19,13 +19,13 @@ with recognize.fetch('catalog.zip', digest) as z:
     rows = json.loads(z.read(series+'-files.json'))
 folder = Path('output')/series
 folder.mkdir(parents=True, exist_ok=True)
-last = min(count+1, int(first)+(12 if series == 'stories' else 16 if series == 'history' else 40))
+last = min(count+1, int(first)+(12 if series in ('stories', 'parks') else 16 if series == 'history' else 40))
 for n in range(int(first), last):
     row = rows[n]
     start = row["offset"]
     with recognize.fetch(row['file'], row['sha'], '--range', f"{start}-{start+row['size']-1}") as archive:
         ext = 'wav' if series == 'history' and n == 97 else 'mp3'
         data = recognize.measure(archive.read(f'audio/{n}.{ext}'), folder/f'{n}.bin',
-                                 short_windows=(series == 'stories'))
+                                 short_windows=(series in ('stories', 'parks')))
     print(n, data['duration'], len(data['tokens']), flush=True)
     (folder/f'{n}.json').write_text(json.dumps(dict(sha=row['sha'], **data), ensure_ascii=False))
