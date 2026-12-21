@@ -36,10 +36,30 @@ def prepare(page, changes):
             if part.pop('unspoken', False):
                 part['cue'] = len(page['cues'])
                 page['cues'].append([-1, -1, -1])
+    for key, value in changes.get('noteText', {}).items():
+        page['blocks'][int(key)]['note'][0] = value
+    lines = [p for b in page['blocks'] for p in b.get('parts', []) if 'cue' in p]
     for key, en in changes.get('english', {}).items():
-        parts = [p for b in page['blocks'] for p in b.get('parts', [])]
-        assert parts[int(key)]['cue'] == int(key)
-        parts[int(key)]['copy'][0] = en
+        lines[int(key)]['copy'][0] = en
+    # Broadcast-only remarks inside an existing paragraph. Indices refer
+    # to the original spoken text, excluding printed speaker labels.
+    for key, pairs in changes.get('after', {}).items():
+        target = lines[int(key)]
+        paragraph = next(b['parts'] for b in page['blocks'] if any(
+            part is target for part in b.get('parts', [])))
+        pos = next(i for i, part in enumerate(paragraph) if part is target) + 1
+        for pair in pairs:
+            paragraph.insert(pos, {'copy': pair, 'cue': len(page['cues'])})
+            page['cues'].append([-1, -1, -1])
+            pos += 1
+    for key, label in changes.get('speakers', {}).items():
+        target = lines[int(key)]
+        paragraph = next(b['parts'] for b in page['blocks'] if any(
+            part is target for part in b.get('parts', [])))
+        pos = next(i for i, part in enumerate(paragraph) if part is target)
+        assert target['copy'][0].startswith(label[0])
+        target['copy'][0] = target['copy'][0][len(label[0]):].lstrip()
+        paragraph.insert(pos, {'copy': label})
     if 'order' in changes:
         # Keep each English/Russian pair intact when the broadcast and
         # print editions put paragraphs in a different order.

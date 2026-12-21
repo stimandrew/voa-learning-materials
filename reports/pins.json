@@ -19,5 +19,12 @@
     "catalog": "cf3c9ddfa3b9b353a5a619b6cdcc58b9c0c07aebbcf7ceff7b0b697501de5564",
     "patch": "177d3b79d1b061bedd07a8a5ced323823070330c7ddeb481453e3aa139441239",
     "pages": "94175b63364655865f8e15c8ebfc8c7d6f7315bd0cae476f18d99afffba6a01b"
+  },
+  "history": {
+    "count": 240,
+    "original": "bdbfb84ec3a84ae54d5d5c478f9f5df5075bad53b14a13799a0badfb11a5c712",
+    "catalog": "d47f0c0eb36b50b18a8f24e724f4e1ab764b6b0b438c70cb0a12496f208cecaa",
+    "patch": "4f4fc6432b78f1ae7c0b1a3c9decddfedde276df0f872c0fdd509f5082c4d2f9",
+    "pages": "10fa650981cf986eb45b5083feba063889532ad8c031f5b1fbe60c511332b2f9"
   }
 }
