@@ -27,6 +27,9 @@ def timing(doc, speech, levels, overrides=None):
     ref, rows = [], []
     for bi, block in enumerate(doc['blocks']):
         for p in block.get('parts', []):
+            if 'cue' not in p:
+                assert p['copy'][0].endswith(':')
+                continue
             i = len(ref)
             ref.extend(tokens(p['copy'][0]))
             rows.append((i, len(ref), bi, p))

@@ -9,7 +9,7 @@ on:
       series:
         type: choice
         required: true
-        options: [parks, science, words]
+        options: [parks, science, words, history]
       part:
         description: 'Revision fragment number, or publish'
         required: true
@@ -82,7 +82,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$SERIES" = science ]]; then
+          if [[ "$SERIES" = history ]]; then
+            title="American History · 1–240"
+          elif [[ "$SERIES" = science ]]; then
             title="Science & Technology · 1–2650"
           elif [[ "$SERIES" = words ]]; then
             title="Words and Their Stories · 1–669"
@@ -90,5 +92,5 @@ jobs:
             title="America’s National Parks · 1–48"
           fi
           gh release create "$SERIES-reading-v2" --target "$GITHUB_SHA" --latest=false \
-            --title "$title" --notes "Подсветка фраз пересчитана по оригинальным MP3. Русские тексты проверены автоматически и отредактированы выборочно. В таблице приведены результаты по каждому выпуску. Аудио и иллюстрации остались в $SERIES-v1." \
+            --title "$title" --notes "Подсветка фраз пересчитана по оригинальным аудиозаписям. Русские тексты проверены автоматически и отредактированы выборочно. В таблице приведены результаты по каждому выпуску. Аудио и иллюстрации остались в $SERIES-v1." \
             texts.zip "$SERIES.patch.xz" "reports/$SERIES.csv"

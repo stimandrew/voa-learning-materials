@@ -29,6 +29,13 @@ def prepare(page, changes):
             continue
         left, right, replacement = edit
         pair[1] = pair[1][:left] + replacement + pair[1][len(pair[1])-right:]
+    # Reconsider silent sentences from earlier editions. Speaker labels
+    # have neither a cue nor an unspoken flag and stay outside the timeline.
+    for block in page['blocks']:
+        for part in block.get('parts', []):
+            if part.pop('unspoken', False):
+                part['cue'] = len(page['cues'])
+                page['cues'].append([-1, -1, -1])
     for key, en in changes.get('english', {}).items():
         parts = [p for b in page['blocks'] for p in b.get('parts', [])]
         assert parts[int(key)]['cue'] == int(key)
@@ -100,6 +107,9 @@ def apply(doc, times):
     for block_id, block in enumerate(doc['blocks']):
         for part in block.get('parts', []):
             assert all(part['copy'])
+            if 'cue' not in part:
+                assert part['copy'][0].endswith(':')
+                continue
             delta = next(slots)
             if delta is None:
                 del part['cue']

@@ -6,7 +6,7 @@ on:
         type: string
         required: true
       groups:
-        description: 'JSON list of groups (0 for Parks, 1–9 for Science, 10 and 11 for the halves of group 8, 12–16 for Words)'
+        description: 'JSON list of groups (0 for Parks, 1–9 for Science, 10 and 11 for the halves of group 8, 12–16 for Words, 17–21 for History)'
         type: string
         required: true
 permissions:
@@ -25,8 +25,14 @@ jobs:
           RUN: ${{ inputs.speech_run }}
           GROUP: ${{ matrix.group }}
         run: |
-          [[ "$GROUP" =~ ^([0-9]|1[0-6])$ ]] && [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
-          if ((GROUP == 0)); then
+          [[ "$GROUP" =~ ^([0-9]|1[0-9]|2[01])$ ]] && [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
+          stride=40
+          if ((GROUP >= 17)); then
+            series=history
+            stride=16
+            first=$((1+48*(GROUP-17)))
+            last=$((first+47))
+          elif ((GROUP == 0)); then
             series=parks
             first=1
             last=48
@@ -43,7 +49,7 @@ jobs:
             first=$((320*(GROUP-1)+1))
             last=$((320*GROUP<2650 ? 320*GROUP : 2650))
           fi
-          for ((i=first; i<=last; i+=40)); do
+          for ((i=first; i<=last; i+=stride)); do
             gh run download "$RUN" --repo "$GITHUB_REPOSITORY" -n "words-$series-$i" -D "batch-$i"
             mkdir -p "$series"
             cp "batch-$i/$series/"* "$series/"
