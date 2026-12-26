@@ -29,6 +29,15 @@ def prepare(page, changes):
             continue
         left, right, replacement = edit
         pair[1] = pair[1][:left] + replacement + pair[1][len(pair[1])-right:]
+    # Keep source discrepancies visible in both languages without changing
+    # the spoken transcript, its block numbers or existing bookmarks.
+    if 'context' in changes:
+        assert len(changes['context']) == len(page['details']) == 2
+        page['details'] = [date + '\n\n' + note for date, note in zip(page['details'], changes['context'])]
+    for key, label in changes.get('speakerBefore', {}).items():
+        parts = page['blocks'][int(key)]['parts']
+        assert 'cue' in parts[0] and len(label) == 2 and all(x.endswith(':') for x in label)
+        parts.insert(0, {'copy': label})
     # Reconsider silent sentences from earlier editions. Speaker labels
     # have neither a cue nor an unspoken flag and stay outside the timeline.
     for block in page['blocks']:
