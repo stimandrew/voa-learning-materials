@@ -97,8 +97,8 @@ jobs:
           elif [[ "$SERIES" = words ]]; then
             title="Words and Their Stories · 1–669"
           else
-            title="America’s National Parks · 1–48 · Третья редакция"
-            edition=reading-v3
+            title="America’s National Parks · 1–48 · Четвёртая редакция"
+            edition=reading-v4
           fi
           gh release create "$SERIES-$edition" --target "$GITHUB_SHA" --latest=false \
             --title "$title" --notes "Подсветка фраз пересчитана по оригинальным аудиозаписям. Русские тексты проверены автоматически и отредактированы выборочно. В таблице приведены результаты по каждому выпуску. Аудио и иллюстрации остались в $SERIES-v1." \

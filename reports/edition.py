@@ -38,6 +38,8 @@ def prepare(page, changes):
                 page['cues'].append([-1, -1, -1])
     for key, value in changes.get('noteText', {}).items():
         page['blocks'][int(key)]['note'][0] = value
+    for key, value in changes.get("captionText", {}).items():
+        page["blocks"][int(key)]["caption"][0] = value
     lines = [p for b in page['blocks'] for p in b.get('parts', []) if 'cue' in p]
     for key, en in changes.get('english', {}).items():
         lines[int(key)]['copy'][0] = en
