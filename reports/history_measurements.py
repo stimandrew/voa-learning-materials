@@ -21,8 +21,8 @@ def recover(folder):
     expected = {f"history/{n}.{ext}" for n in range(1, 241) for ext in ("bin", "json")}
     for job, digest in JOBS.items():
         url = f"repos/stimandrew/voa-learning-materials/actions/jobs/{job}/logs"
-        logs = subprocess.check_output(["gh", "api", url])
-        raw = base64.b64decode(b"".join(re.findall(rb" TIMINGS ([A-Za-z0-9+/=]+)", logs)), validate=True)
+        logs = subprocess.check_output(["gh", "api", "--allow-escape-sequences", url])
+        raw = base64.b64decode(b"".join(re.findall(rb"TIMINGS ([A-Za-z0-9+/=]+)", logs)), validate=True)
         if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError(f"Unexpected measurements from job {job}")
         with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
