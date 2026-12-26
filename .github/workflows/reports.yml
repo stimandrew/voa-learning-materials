@@ -64,8 +64,8 @@ jobs:
           done
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$SERIES-v1"
           source="$base"
-          if [[ "$SERIES" = stories ]]; then
-            source="https://github.com/$GITHUB_REPOSITORY/releases/download/stories-reading-v2"
+          if [[ "$SERIES" = stories || "$SERIES" = parks ]]; then
+            source="https://github.com/$GITHUB_REPOSITORY/releases/download/$SERIES-reading-v2"
           fi
           curl --retry 4 -fsSL "$source/texts.zip" -o original.zip
           curl --retry 4 -fsSL "$base/catalog.zip" -o catalog.zip
@@ -97,7 +97,8 @@ jobs:
           elif [[ "$SERIES" = words ]]; then
             title="Words and Their Stories · 1–669"
           else
-            title="America’s National Parks · 1–48"
+            title="America’s National Parks · 1–48 · Третья редакция"
+            edition=reading-v3
           fi
           gh release create "$SERIES-$edition" --target "$GITHUB_SHA" --latest=false \
             --title "$title" --notes "Подсветка фраз пересчитана по оригинальным аудиозаписям. Русские тексты проверены автоматически и отредактированы выборочно. В таблице приведены результаты по каждому выпуску. Аудио и иллюстрации остались в $SERIES-v1." \

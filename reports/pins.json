@@ -1,10 +1,10 @@
 {
   "parks": {
     "count": 48,
-    "original": "22bc2d438671b23dcb981553eac98ebbdef177092b880a66bbbad07c15db14f9",
+    "original": "49c4d09e22ed7430fa559595cd7b801cbc93f76ffad64bc4b26c00af860a8272",
     "catalog": "57d5ec4f4fee3efaa973ca0688f7c0ee1e73060ce9fe722c5262fc83d6613211",
-    "patch": "0ac2c9d9e880b3254c8b6447c58bd4ad2a9b1667f2cb90a3dc400f73cb2afbff",
-    "pages": "33bfe8a0cbf25c748e422bd7ff1ec2313d61369d4efa6b1830c1dd97cef546a0"
+    "patch": "90957c6897057976ddd03bfed87a951da2476e8d402498e7c4d5fad8ee13851b",
+    "pages": "2905b81dd92ff777b4f056365ee16d9d3a9b97abbe48ab749ba00011644041c2"
   },
   "science": {
     "count": 2650,
