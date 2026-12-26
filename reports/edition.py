@@ -60,6 +60,10 @@ def prepare(page, changes):
             part is target for part in b.get('parts', [])))
         pos = next(i for i, part in enumerate(paragraph) if part is target) + 1
         for pair in pairs:
+            if all(s.endswith(':') for s in pair):
+                paragraph.insert(pos, {'copy': pair})
+                pos += 1
+                continue
             paragraph.insert(pos, {'copy': pair, 'cue': len(page['cues'])})
             page['cues'].append([-1, -1, -1])
             pos += 1
