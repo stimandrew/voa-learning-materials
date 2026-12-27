@@ -70,3 +70,7 @@ python3 reports/verify.py parks measurements/parks
 ### American History · восьмая редакция
 
 [Редакция v8](https://github.com/stimandrew/voa-learning-materials/releases/tag/history-reading-v8) использует прежние original.zip и catalog.zip и новый history.patch.xz. В № 202 предвыборная речь Гарри Трумэна разбита на три смысловые части с 414 240, 422 040 и 427 130 мс. Уточнён перевод «special interests» и слов о подъёме и спаде. В № 205 возврат к ведущему после первой цитаты начинается на 580 780 мс. В № 217 обращение Никсона к астронавтам передаёт благодарность и игру слов с названием Моря Спокойствия. В серии 28 265 речевых интервалов и 36 фрагментов только для чтения.
+
+### American History · девятая редакция
+
+[Редакция v9](https://github.com/stimandrew/voa-learning-materials/releases/tag/history-reading-v9) использует original.zip версии reading-v2, catalog.zip версии history-v1 и history.patch.xz версии reading-v9. При прослушивании интервалов вокруг начала фразы уточнены девять входов в № 105, 141, 205, 215, 223 и 234. Убрано преждевременное выделение на вдохе, музыке, шуме и окончании предыдущей фразы. Число интервалов и содержание текстов сохранены.
