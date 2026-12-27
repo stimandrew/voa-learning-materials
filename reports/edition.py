@@ -127,6 +127,13 @@ def prepare(page, changes):
             restored.append({'copy': pair, 'cue': len(page['cues'])})
             page['cues'].append([-1, -1, -1])
         page['blocks'].insert(int(key), {'parts': restored})
+    # A printed paragraph break can interrupt a spoken sentence. Keep
+    # both cue IDs and the following paragraph's remaining sentences.
+    for index in changes.get('continueParagraph', []):
+        assert 0 < index < len(page['blocks'])
+        previous, current = page['blocks'][index-1:index+1]
+        assert previous['parts'] and len(current['parts']) > 1
+        previous['parts'].append(current['parts'].pop(0))
     blocks = []
     for block in page['blocks']:
         if 'Automatic translation and approximate timing' in block.get('note', [''])[0]:

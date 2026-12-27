@@ -74,3 +74,9 @@ python3 reports/verify.py parks measurements/parks
 ### American History · девятая редакция
 
 [Редакция v9](https://github.com/stimandrew/voa-learning-materials/releases/tag/history-reading-v9) использует original.zip версии reading-v2, catalog.zip версии history-v1 и history.patch.xz версии reading-v9. При прослушивании интервалов вокруг начала фразы уточнены девять входов в № 105, 141, 205, 215, 223 и 234. Убрано преждевременное выделение на вдохе, музыке, шуме и окончании предыдущей фразы. Число интервалов и содержание текстов сохранены.
+
+### American History · десятая редакция
+
+[Редакция v10](https://github.com/stimandrew/voa-learning-materials/releases/tag/history-reading-v10) меняет только № 1–10 относительно v9. Вычитаны оба языка. В № 3, 5, 7 и 9 пояснения отделены от речи ведущих. В № 5 продолжение фразы о северных колониях перенесено в тот же абзац, начало продолжения сдвинуто с 689 840 до 688 880 мс. В № 10 при представлении ведущих первой говорит Сара Лонг. Конец записи по-прежнему короче статьи.
+
+Для повторной сборки возьмите original.zip из reading-v2 (переименованный texts.zip), catalog.zip из history-v1 и history.patch.xz из v10. В history.csv подсчитаны изменения относительно v2. При сравнении с v9 тексты № 11–240 побайтно совпадают. Все оригинальные записи остаются в history-v1.
