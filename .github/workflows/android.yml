@@ -1,0 +1,73 @@
+name: Publish signed Android update
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        required: true
+        description: Stable version X.Y.Z
+      source:
+        required: true
+        description: Temporary GitHub release asset URL for the public APK only
+      sha256:
+        required: true
+        description: Expected SHA-256 of the signed APK
+permissions:
+  contents: write
+concurrency: public-android
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate package, version and signing identity
+        env:
+          VERSION: ${{ inputs.version }}
+          HASH: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$HASH" =~ ^[a-f0-9]{64}$ ]]
+          apk="VOALearningEnglish-$VERSION-arm64-v8a.apk"
+          source=$(jq -r .inputs.source "$GITHUB_EVENT_PATH")
+          [[ "$source" == https://release-assets.githubusercontent.com/github-production-release-asset/* ]]
+          echo "::add-mask::$source"
+          curl --fail --silent --show-error --retry 2 --max-filesize 377487360 "$source" -o "$apk"
+          echo "$HASH  $apk" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          tools=$(find "$ANDROID_SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/signers"
+          test "$(awk '/certificate SHA-256 digest:/ {print $NF}' "$RUNNER_TEMP/signers")" = '35654eb25552486c9efa64dcbce68b68cdb91a34b2eca68c2f74666c8ce9b4a8'
+          "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging"
+          grep -F "package: name='org.americanhistory.reader'" "$RUNNER_TEMP/badging"
+          grep -F "versionName='$VERSION'" "$RUNNER_TEMP/badging"
+          grep -F "native-code: 'arm64-v8a'" "$RUNNER_TEMP/badging"
+          code=$(sed -nE "s/^package: .*versionCode='([0-9]+)'.*/\1/p" "$RUNNER_TEMP/badging")
+          [[ "$code" =~ ^[1-9][0-9]*$ ]]
+          if [[ -e android.json ]]; then
+            test "$code" -gt "$(jq -er .versionCode android.json)"
+          fi
+          jq -n --arg version "$VERSION" --argjson versionCode "$code" \
+             --arg sha256 "$HASH" --argjson size "$(stat -c %s "$apk")" \
+             '{version:$version,versionCode:$versionCode,sha256:$sha256,size:$size}' > android.json
+      - name: Publish verified release before advancing the update channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          tag="app-v$VERSION"
+          apk="VOALearningEnglish-$VERSION-arm64-v8a.apk"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "$apk" SHA256SUMS.txt --target "$GITHUB_SHA" \
+              --title "VOA Learning English $VERSION · Android" \
+              --notes "Android 9+ · ARM64. Установите APK поверх предыдущей версии. Для следующих обновлений откройте «Настройки» → «Проверить обновление»."
+          fi
+          curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$apk" -o "$RUNNER_TEMP/public.apk"
+          cmp "$apk" "$RUNNER_TEMP/public.apk"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add android.json
+          git commit -m "Offer signed Android $VERSION to installed readers"
+          git push origin HEAD:main
