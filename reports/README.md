@@ -90,3 +90,7 @@ python3 reports/verify.py parks measurements/parks
 ### American History · двенадцатая редакция
 
 [Редакция v12](https://github.com/stimandrew/voa-learning-materials/releases/tag/history-reading-v12) уточняет в группе № 11–20 ещё 19 начал реплик и границу внутри цитаты. В частности, в № 18 представление Шепа О’Нила начинается в 62 220 мс. Вне группы файлы идентичны v10. Проверка воспроизводится как для v11 с заменой пакета правок на history.patch.xz из v12.
+
+### American History · тринадцатая редакция
+
+[Редакция v13](https://github.com/stimandrew/voa-learning-materials/releases/tag/history-reading-v13) корректирует шесть начал реплик относительно v12. В № 12 это метки 35, 53, 85 и 90, в № 14 — 59 и 90. Нумерация с нуля. Тексты, число фраз и оригинальные MP3 сохранены. Для проверки возьмите пакет history.patch.xz из v13 и те же исходники, что для v12.

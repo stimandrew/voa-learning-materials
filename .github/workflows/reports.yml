@@ -97,8 +97,8 @@ jobs:
             title="American Stories · 1–181 · Третья редакция"
             edition=reading-v3
           elif [[ "$SERIES" = history ]]; then
-            title="American History · 1–240 · Двенадцатая редакция"
-            edition=reading-v12
+            title="American History · 1–240 · Тринадцатая редакция"
+            edition=reading-v13
           elif [[ "$SERIES" = science ]]; then
             title="Science & Technology · 1–2650"
           elif [[ "$SERIES" = words ]]; then
