@@ -134,6 +134,12 @@ def prepare(page, changes):
         previous, current = page['blocks'][index-1:index+1]
         assert previous['parts'] and len(current['parts']) > 1
         previous['parts'].append(current['parts'].pop(0))
+    # Reposition a music marker while preserving the order of spoken parts.
+    for source, target in changes.get('moveMusic', []):
+        blocks = page['blocks']
+        assert 0 <= source < target < len(blocks)
+        assert blocks[source].get('note', [None])[0] == '(MUSIC)'
+        blocks.insert(target, blocks.pop(source))
     blocks = []
     for block in page['blocks']:
         if 'Automatic translation and approximate timing' in block.get('note', [''])[0]:
