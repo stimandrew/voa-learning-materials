@@ -148,3 +148,5 @@ python3 reports/verify.py parks measurements/parks
 [Редакция v22](https://github.com/stimandrew/voa-learning-materials/releases/tag/history-reading-v22) уточняет переводы передач о Гражданской войне, от морской блокады Юга до Геттисбергской речи. Уточнены имена, оценки потерь и атрибуция цитат. Восемь длинных реплик разделены по смыслу для подсветки на обоих языках.
 
 Для воспроизведения сборки нужны texts.zip из history-reading-v2 под именем original.zip, catalog.zip из history-v1 и history.patch.xz из v22. В серии 28 336 речевых интервалов и 36 фрагментов для чтения. Остальные 230 выпусков побайтно совпадают с v21. Аудиозаписи не менялись.
+
+[Редакция v23](https://github.com/stimandrew/voa-learning-materials/releases/tag/history-reading-v23) уточняет пять начал речи в № 101, 104, 106, 107 и 110. При повторном прослушивании на фоне музыки и вдоха отдельно проверены первые звуки слов Welcome, Join, They и Lincoln. Для повторения сборки используйте history.patch.xz из v23 с теми же исходными архивами. Текст и число интервалов сохранились.
