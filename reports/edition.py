@@ -137,7 +137,7 @@ def prepare(page, changes):
     # Reposition a music marker while preserving the order of spoken parts.
     for source, target in changes.get('moveMusic', []):
         blocks = page['blocks']
-        assert 0 <= source < target < len(blocks)
+        assert 0 <= source < len(blocks) and 0 <= target < len(blocks) and source != target
         assert blocks[source].get('note', [None])[0] == '(MUSIC)'
         blocks.insert(target, blocks.pop(source))
     blocks = []
